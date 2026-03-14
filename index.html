@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konoha Companion</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+     margin: 0;
+     font-family: Arial, sans-serif;
+     background-image: url('background.png');
+     background-size: cover;
+     background-position: center;
+     background-repeat: no-repeat;
+     height: 100vh;
+     display: flex;
+     justify-content: center;
+     align-items: center;}
+
+    .chat-container {
+      width: 400px;
+      height: 650px;
+      background: #ffffff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      border: 3px solid #f97316;
+    }
+
+    .chat-header {
+      background: linear-gradient(90deg, #f97316, #ea580c);
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .chat-header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .chat-header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      opacity: 0.95;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background: #fffaf5;
+    }
+
+    .message {
+      max-width: 78%;
+      padding: 12px 14px;
+      margin: 10px 0;
+      border-radius: 16px;
+      line-height: 1.45;
+      word-wrap: break-word;
+      font-size: 15px;
+    }
+
+    .bot {
+      background: #ececec;
+      color: #222;
+      border-bottom-left-radius: 6px;
+    }
+
+    .user {
+      background: #fdba74;
+      color: #222;
+      margin-left: auto;
+      border-bottom-right-radius: 6px;
+    }
+
+    .controls {
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 8px;
+    }
+
+    .controls input {
+      flex: 1;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .controls button {
+      border: none;
+      background: #f97316;
+      color: white;
+      padding: 0 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .controls button:hover {
+      background: #ea580c;
+    }
+
+    .quick-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px 14px;
+      background: #fff;
+    }
+
+    .quick-buttons button {
+      border: none;
+      background: #ffedd5;
+      color: #9a3412;
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .quick-buttons button:hover {
+      background: #fed7aa;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #777;
+      padding: 0 10px 10px;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <h1>Konoha Companion 🍥</h1>
+      <p>Your little shinobi friend</p>
+    </div>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="quick-buttons">
+      <button onclick="quickSend('hi')">Hi</button>
+      <button onclick="quickSend('mission')">Daily Mission</button>
+      <button onclick="quickSend('i am sad')">Comfort Me</button>
+      <button onclick="quickSend('talk about naruto')">Naruto Talk</button>
+      <button onclick="quickSend('who is your favorite character')">Favorite Character</button>
+      <button onclick="quickSend('bye')">Bye</button>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="userInput" placeholder="Type a message..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <div class="footer-note">
+      Made with shinobi energy
+    </div>
+  </div>
+
+  <script>
+    const botName = "Aarib Shinobi Companion";
+    const favoriteCharacter = "Itachi"; // change this if needed
+    let userName = localStorage.getItem("narutoGiftUserName") || "";
+
+    function addMessage(text, sender) {
+      const chatBox = document.getElementById("chatBox");
+      const msg = document.createElement("div");
+      msg.className = "message " + sender;
+      msg.textContent = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function setName(name) {
+      userName = name;
+      localStorage.setItem("narutoGiftUserName", name);
+    }
+
+    function getRandomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function getBotReply(message) {
+      const msg = message.toLowerCase().trim();
+
+      if (msg.startsWith("my name is ")) {
+        const name = message.substring(11).trim();
+        if (name) {
+          setName(name);
+          return "Got it, " + name + ". From now on, I’ll remember your name, shinobi.";
+        }
+      }
+
+      if (msg.startsWith("call me ")) {
+        const name = message.substring(8).trim();
+        if (name) {
+          setName(name);
+          return "Understood. I’ll call you " + name + " from now on.";
+        }
+      }
+
+      if (msg.includes("hi") || msg.includes("hello") || msg.includes("hey")) {
+        return userName
+          ? "Hey, " + userName + ". Ready for today’s mission?"
+          : "Hey, Aarib. Tell me about yourself, I'm your friend";
+      }
+
+      if (msg.includes("your name")) {
+        return "I’m " + botName + ", your Naruto-inspired companion.";
+      }
+
+      if (msg.includes("who is your favorite character")) {
+        return favoriteCharacter + ". Some characters just stay in your heart forever.";
+      }
+
+      if (msg.includes("naruto")) {
+        const narutoReplies = [
+          "Naruto is the kind of story that makes people believe in growth, loyalty, and never giving up.",
+          "Some anime entertain you. Naruto stays with you.",
+          "Naruto has that special mix of pain, friendship, strength, and hope.",
+          "A real shinobi keeps moving forward, even on the hard days."
+        ];
+        return getRandomItem(narutoReplies);
+      }
+
+      if (msg.includes("sasuke")) {
+        return "Sasuke energy is intense, dramatic, and dangerous. Respectable choice.";
+      }
+
+      if (msg.includes("itachi")) {
+        return "Itachi is quiet pain, loyalty, and sacrifice all in one character.";
+      }
+
+      if (msg.includes("kakashi")) {
+        return "Kakashi is calm, cool, and secretly one of the softest hearts in the series.";
+      }
+
+      if (
+        msg.includes("sad") ||
+        msg.includes("upset") ||
+        msg.includes("hurt") ||
+        msg.includes("cry") ||
+        msg.includes("lonely") ||
+        msg.includes("tired")
+      ) {
+        const comfortReplies = [
+          "Even the strongest shinobi need rest. You do not have to be strong every second.",
+          "It’s okay to pause. A difficult day does not mean a failed mission.",
+          "You’ve already survived so much. Be gentle with yourself today.",
+          "Come here, shinobi. Sit down, breathe, and let the world slow down a little."
+        ];
+        return getRandomItem(comfortReplies);
+      }
+
+      if (msg.includes("mission")) {
+        const missions = [
+          "Today’s D-rank mission: drink water and take care of yourself properly.",
+          "Today’s mission: finish one small task you have been avoiding.",
+          "Recovery mission: rest for 20 minutes without feeling guilty.",
+          "Confidence mission: tell yourself one good thing about who you are.",
+          "Shinobi mission: put your phone away for 15 minutes and focus on one thing only."
+        ];
+        return getRandomItem(missions);
+      }
+
+      if (msg.includes("motivate") || msg.includes("motivation")) {
+        const motivationReplies = [
+          "You do not need to do everything today. Just do the next right thing.",
+          "Small progress is still progress. Even a shinobi trains step by step.",
+          "Hard days are not proof that you are weak. They are proof that you are trying.",
+          "Believe it: you are doing better than you think."
+        ];
+        return getRandomItem(motivationReplies);
+      }
+
+      if (msg.includes("love")) {
+        return "That sounds important. Tell me more. I’m listening carefully.";
+      }
+
+      if (msg.includes("thank")) {
+        return "Always. Every shinobi deserves someone in their corner.";
+      }
+
+      if (msg.includes("bye") || msg.includes("goodnight")) {
+        return userName
+          ? "Goodbye for now, " + userName + ". Rest well, shinobi."
+          : "Goodbye for now, shinobi. Rest well and come back anytime.";
+      }
+
+      return getRandomItem([
+        "Hmm... that sounds like an S-rank thought. Tell me more.",
+        "I’m listening, shinobi.",
+        "That sounds important. Go on.",
+        "Interesting. What happened next?"
+      ]);
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("userInput");
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      addMessage(text, "user");
+      input.value = "";
+
+      const reply = getBotReply(text);
+
+      setTimeout(() => {
+        addMessage(reply, "bot");
+      }, 400);
+    }
+
+    function quickSend(text) {
+      document.getElementById("userInput").value = text;
+      sendMessage();
+    }
+
+    document.getElementById("userInput").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        sendMessage();
+      }
+    });
+
+   window.onload = function () {
+  if (userName) {
+    addMessage("Hey, " + userName + ". I’m back. What’s today’s mission, shinobi?", "bot");
+  } else {
+    addMessage("Hey, Aarib. I’m your Konoha Companion. What’s today’s mission, shinobi?", "bot");
+  }
+};
+  </script>
+</body>
+</html>
